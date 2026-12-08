@@ -19,6 +19,14 @@ export default function App() {
         <div className="app-shell">
           <Navbar />
           <main className="main-content">
+            <section className="club-announcement">
+  <h2>📢 Club Announcement</h2>
+  <h3>Weekend Club Update</h3>
+  <p>
+    This week's football match and running activities
+    are coming soon!
+  </p>
+</section>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/running" element={<RunningPage />} />
