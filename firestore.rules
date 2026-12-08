@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: checks if the signed-in user is the primary club admin,
+    // registered in /admins/{uid}, or has a verified admin custom claim.
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.uid == 's7hZohYdgNfruw7UKM4gBNIeRG22' ||
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Public read-only access for club data; admin-only writes
+    match /players/{playerId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /matches/{matchId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /runningActivities/{activityId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /playerOfTheWeek/{awardId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /matchOfTheWeek/{awardId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /gallery/{photoId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Admin registry: admins can read their own entry; manage via Firebase Console or Admin SDK
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
